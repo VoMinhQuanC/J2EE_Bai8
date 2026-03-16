@@ -6,6 +6,8 @@ import com.example.Lab6.Service.CategoryService;
 import com.example.Lab6.Service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -40,6 +42,17 @@ public class ProductController {
     public String listProducts(Model model) {
         List<Product> productList = productService.getAllProducts();
         model.addAttribute("products", productList);
+
+        // Lấy thông tin xác thực hiện tại
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        // Kiểm tra xem người dùng có Role ADMIN không
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        // Gửi biến isAdmin sang giao diện
+        model.addAttribute("isAdmin", isAdmin);
+
         return "product/list";
     }
 
